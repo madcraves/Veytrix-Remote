@@ -1,3 +1,5 @@
+// Flutter Material remains the supported desktop UI entry point in this SDK.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../services/ai_support_service.dart';
