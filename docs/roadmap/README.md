@@ -1,6 +1,6 @@
 # VEYTRIX Remote Roadmap
 
-**Product:** VEYTRIX Remote  
+**Product:** VEYTRIX Remote
 **Tagline:** Connect Without Limits.
 
 This roadmap defines delivery gates. A phase is complete only when its acceptance criteria are implemented and verified; planned work must not be described as shipped functionality.
