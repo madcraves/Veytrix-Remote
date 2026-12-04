@@ -1,27 +1,34 @@
 # Phase 1 — Desktop and native-core skeleton
 
-**Status:** Initial source scaffold committed; Windows runner generation and clean-machine validation remain outstanding.
+**Status:** Windows x64 build pipeline is operational; local device identity is implemented. Flutter widget-test validation is in progress.
 
 ## Delivered in this increment
 
 - Flutter Material 3 desktop UI source with VEYTRIX branding.
-- Explicitly disabled connection action to avoid implying remote access is functional.
+- Responsive, scrollable foundation screen with a deliberately disabled Connect action.
 - Rust `cdylib` crate with version and health exports only.
 - Dart FFI probe for the Rust DLL, with graceful fallback when it is absent.
-- Initial Flutter widget test and Rust unit tests.
-- Cargo lockfile and CI jobs for Rust and Flutter source validation.
-- Windows setup/build instructions.
+- Cryptographically random public device ID generated on first launch and persisted in the application data directory.
+- Device ID is explicitly an identifier, not an authentication credential or proof of authorization.
+- Rust unit tests, Flutter widget tests, and device-identity persistence test.
+- Windows GitHub Actions job that generates the Flutter runner, builds the Rust MSVC DLL, builds the Windows app, bundles the DLL, and uploads a ZIP artifact.
+
+## Validation status
+
+- Rust formatting, unit tests, and Clippy: passed in Windows-build pipeline run #20.
+- Flutter static analysis: passed in run #20.
+- Windows x64 app build and Rust DLL bundling: passed in run #20.
+- Flutter widget test: failed in run #20 due to a compact-window layout overflow; the screen and test have since been updated. Latest rerun is pending verification.
+- Runtime launch and Dart FFI call from the packaged Windows executable: not yet verified on a real Windows desktop.
 
 ## Remaining acceptance gates
 
-- Generate and review the Windows runner using the documented Flutter SDK.
-- Build Rust for the Windows MSVC target and package the DLL beside the executable.
-- Run `cargo test --locked`, `cargo fmt --check`, and `cargo clippy` in CI.
-- Run `flutter pub get`, `flutter analyze`, and `flutter test` in CI.
-- Run `flutter build windows` on a clean Windows environment.
-- Verify Dart FFI can load and call both exports from the packaged app.
-- Record exact toolchain versions and build artifacts.
+- Confirm the updated Flutter widget and identity persistence tests pass.
+- Verify the latest Windows x64 artifact launches on a clean Windows 10/11 machine.
+- Verify Dart FFI loads the bundled DLL and calls both exports at runtime.
+- Record exact toolchain versions and build artifact checksum.
+- Add secure authentication, consent flow, signalling, transport, and session authorization before enabling Connect.
 
 ## Explicitly not implemented
 
-Remote screen capture, screen encoding/streaming, mouse or keyboard input, device identity, authentication, signalling, WebRTC, TURN, file transfer, clipboard, chat, account services, licensing, unattended access, and update delivery.
+Remote screen capture, screen encoding/streaming, mouse or keyboard input, authentication, signalling, WebRTC, TURN, file transfer, clipboard, chat, account services, licensing, unattended access, and update delivery.
