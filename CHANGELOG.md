@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added an optional AI Support Copilot with configurable OpenAI-compatible HTTPS chat API.
+- Added OS secure-storage integration for user-supplied provider credentials.
+- Added guided troubleshooting prompts and AI safety boundaries; no AI action can grant or execute remote access.
+
+
 All notable project changes will be documented here.
 
 No functional software release has been made. Entries describe source scaffolding and repository work only.
