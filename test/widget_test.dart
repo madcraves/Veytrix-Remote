@@ -38,6 +38,7 @@ void main() {
     expect(find.text('CONNECT TO A DEVICE'), findsOneWidget);
     expect(find.text('Security first'), findsOneWidget);
     expect(find.text('Connect'), findsOneWidget);
+    expect(find.byTooltip('Copy device ID'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
