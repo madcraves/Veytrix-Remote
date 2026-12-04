@@ -21,6 +21,15 @@
 - Flutter widget test: failed in run #20 due to a compact-window layout overflow; the screen and test have since been updated. Latest rerun is pending verification.
 - Runtime launch and Dart FFI call from the packaged Windows executable: not yet verified on a real Windows desktop.
 
+## AI Copilot increment
+
+- Optional AI Support Copilot screen with configurable OpenAI-compatible HTTPS endpoint and model.
+- API key persisted through the platform secure-storage plugin, with remove-configuration control.
+- Chat history within the current screen and guided support prompt suggestions.
+- Explicit safety instructions: AI cannot grant access, approve consent, or execute remote actions.
+- Provider integration is client-side for development; a server-side proxy is required before a shared commercial deployment.
+- Live telemetry, session summaries, adaptive quality, and knowledge retrieval remain future work.
+
 ## Remaining acceptance gates
 
 - Confirm the updated Flutter widget and identity persistence tests pass.
@@ -31,4 +40,4 @@
 
 ## Explicitly not implemented
 
-Remote screen capture, screen encoding/streaming, mouse or keyboard input, authentication, signalling, WebRTC, TURN, file transfer, clipboard, chat, account services, licensing, unattended access, and update delivery.
+Remote screen capture, screen encoding/streaming, mouse or keyboard input, authentication, signalling, WebRTC, TURN, file transfer, clipboard, in-session chat, account services, licensing, unattended access, and update delivery. AI is text-only and has no live device telemetry.
