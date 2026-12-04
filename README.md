@@ -23,6 +23,19 @@ VEYTRIX Remote is a planned, consent-first remote support and remote desktop pro
 
 The architecture remains a proposal until components are implemented and validated. See [Architecture](docs/architecture/overview.md), [ADR 0001](docs/decisions/0001-proposed-stack.md), [ADR 0002](docs/decisions/0002-device-identity-and-authentication.md), and [Phase 1 notes](docs/roadmap/phase-1.md).
 
+## AI Support Copilot
+
+The desktop client now includes an optional AI Support Copilot with configurable
+OpenAI-compatible HTTPS chat-completions providers. Users supply their own endpoint,
+model, and API key; the key is stored through the platform secure-storage plugin.
+The copilot can explain errors and provide guided troubleshooting, but it cannot
+authorize sessions or perform remote actions.
+
+**Important:** live session telemetry, adaptive stream tuning, knowledge-base retrieval,
+session summaries, and a production backend proxy are future capabilities. The current
+client does not yet have real remote-session or network telemetry. See
+[AI Copilot security and roadmap](docs/architecture/ai-support-copilot.md).
+
 ## Development
 
 - [Windows development setup](docs/development/windows-build.md)
