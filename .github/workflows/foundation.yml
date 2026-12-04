@@ -1,0 +1,43 @@
+name: Foundation checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-foundation:
+    name: Documentation and repository sanity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check required foundation documents
+        shell: bash
+        run: |
+          set -euo pipefail
+          required_files=(
+            README.md
+            CHANGELOG.md
+            CONTRIBUTING.md
+            SECURITY.md
+            docs/roadmap/README.md
+            docs/architecture/overview.md
+            docs/security/threat-model.md
+            docs/decisions/0001-proposed-stack.md
+          )
+          for file in "${required_files[@]}"; do
+            test -s "$file" || { echo "::error::Missing or empty required file: $file"; exit 1; }
+          done
+
+      - name: Check whitespace errors
+        run: git diff --check
+
+      - name: Confirm this workflow does not imply an application build
+        run: |
+          echo "Foundation checks only: no Flutter or Rust application source is present yet."
