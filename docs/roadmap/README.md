@@ -10,12 +10,14 @@ This roadmap defines delivery gates. A phase is complete only when its acceptanc
 - Select and pin supported toolchain versions.
 - Add CI checks for formatting, linting, tests, and dependency auditing.
 
-**Exit criteria:** documented architecture and threat model; reproducible CI baseline; no claims of working remote access.
+**Status:** Foundation documents and initial CI are committed. CI execution still needs confirmation.
 
 ## Phase 1 — Desktop and native-core skeleton
 - Create the Flutter desktop application shell for Windows 10/11 x64.
 - Create the Rust core crate and a narrowly scoped, typed Flutter/Rust bridge.
 - Add structured logging with secrets and personal data redacted.
+
+**Status:** Initial Flutter UI and minimal Rust C ABI library are committed. The generated Windows runner, packaged DLL integration, and clean Windows build are still outstanding.
 
 **Exit criteria:** clean build on a documented Windows environment; unit tests pass; UI and Rust core communicate through the defined bridge.
 
