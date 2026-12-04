@@ -178,8 +178,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                   readOnly: true,
                                   decoration: const InputDecoration(
                                     hintText: 'Generating device ID…',
-                                    prefixIcon: Icon(Icons.devices_outlined),
-                                    border: OutlineInputBorder(),
+                                    prefixIcon: const Icon(Icons.devices_outlined),
+                                    border: const OutlineInputBorder(),
                                   ),
                                 ),
                                 const SizedBox(height: 14),
