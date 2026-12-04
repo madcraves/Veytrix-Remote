@@ -13,3 +13,7 @@ No functional software release has been made. Entries describe source scaffoldin
 - Added Windows development setup instructions and Phase 1 acceptance notes.
 - Added CI jobs for Rust formatting/tests/Clippy and Flutter analysis/widget tests.
 - Added a Cargo lockfile for reproducible native-core dependency resolution.
+- Added a Windows x64 CI build that generates the Flutter runner, compiles and bundles the Rust DLL, and uploads a build artifact.
+- Fixed compact-window layout overflow by making the foundation screen scrollable and its footer responsive.
+- Added a cryptographically random, locally persisted public device ID; this ID is not an authentication credential.
+- Expanded Flutter tests to cover device-ID persistence and compact-window layout.
