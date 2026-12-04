@@ -176,7 +176,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 TextField(
                                   controller: _deviceIdController,
                                   readOnly: true,
-                                  decoration: InputDecoration(
+                                  decoration: const InputDecoration(
                                     hintText: 'Generating device ID…',
                                     prefixIcon: Icon(Icons.devices_outlined),
                                     border: OutlineInputBorder(),
