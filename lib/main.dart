@@ -1,6 +1,9 @@
 import 'dart:ffi';
 import 'dart:io';
 
+// Flutter's Material library remains the supported SDK UI entry point.
+// The current preview SDK marks it deprecated ahead of its announced replacement.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 void main() {
