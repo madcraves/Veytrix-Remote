@@ -1,6 +1,6 @@
 # VEYTRIX Remote — Architecture Overview
 
-**Status:** Proposed; implementation has not started.  
+**Status:** Proposed; implementation has not started.
 **Initial platform target:** Windows 10/11 x64.
 
 This document describes the intended system boundaries. It is not evidence that any component currently exists or works.
