@@ -2,6 +2,7 @@ import 'dart:ffi';
 import 'dart:io';
 
 import 'services/device_identity.dart';
+import 'screens/ai_copilot_screen.dart';
 
 // Flutter's Material library remains the supported SDK UI entry point.
 // The current preview SDK marks it deprecated ahead of its announced replacement.
@@ -154,7 +155,15 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                       const Spacer(),
-                      const _StatusPill(label: 'FOUNDATION BUILD'),
+                      FilledButton.tonalIcon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const AiCopilotScreen(),
+                          ),
+                        ),
+                        icon: const Icon(Icons.auto_awesome, size: 17),
+                        label: const Text('AI Copilot'),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 56),
@@ -247,6 +256,53 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 18),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(22),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF26366B),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Icon(Icons.auto_awesome,
+                              color: Color(0xFFB7C4FF), size: 26),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('VEYTRIX AI Support Copilot',
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 5),
+                                Text(
+                                  'AI troubleshooting, error explanations and guided security checklists.',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: const Color(0xFF9AA8C7)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          OutlinedButton(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const AiCopilotScreen(),
+                              ),
+                            ),
+                            child: const Text('Open Copilot'),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 36),
                   const Divider(color: Color(0xFF25304A)),
