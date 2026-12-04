@@ -92,12 +92,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1120),
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 24),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1120),
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
@@ -209,22 +211,29 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
-                  const Spacer(),
+                  const SizedBox(height: 36),
                   const Divider(color: Color(0xFF25304A)),
                   const SizedBox(height: 12),
-                  Row(
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 16,
+                    runSpacing: 10,
                     children: [
-                      const Icon(Icons.memory_rounded, size: 17,
-                        color: Color(0xFF8FA2CA)),
-                      const SizedBox(width: 8),
-                      Text('Native core: $_coreStatus',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: const Color(0xFF9AA8C7))),
-                      const Spacer(),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.memory_rounded, size: 17,
+                            color: Color(0xFF8FA2CA)),
+                          const SizedBox(width: 8),
+                          Text('Native core: $_coreStatus',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: const Color(0xFF9AA8C7))),
+                        ],
+                      ),
                       Text('Core: $_coreVersion',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: const Color(0xFF9AA8C7))),
-                      const SizedBox(width: 16),
                       Text('v0.1.0 • Development',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: const Color(0xFF687895))),
