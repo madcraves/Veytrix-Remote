@@ -2,12 +2,14 @@
 
 All notable project changes will be documented here.
 
-The project has not made a functional software release. Entries below describe repository documentation only.
+No functional software release has been made. Entries describe source scaffolding and repository work only.
 
 ## Unreleased — 2026-12-04
 
-- Added the proposed system architecture and trust-boundary documentation.
-- Added the initial security threat model and release-blocking security requirements.
-- Recorded the proposed technology boundaries in ADR 0001.
-- Added contribution and vulnerability-reporting guidance.
-- Added baseline ignore rules and documentation-stage CI validation.
+- Added Flutter Material 3 desktop UI source with a deliberately disabled connection action.
+- Added a minimal Rust native library with version and health exports.
+- Added a narrow Dart FFI probe for the native library.
+- Added initial Flutter widget and Rust unit tests.
+- Added Windows development setup instructions and Phase 1 acceptance notes.
+- Added CI jobs for Rust formatting/tests/Clippy and Flutter analysis/widget tests.
+- Added a Cargo lockfile for reproducible native-core dependency resolution.
