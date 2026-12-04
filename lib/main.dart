@@ -186,10 +186,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                 TextField(
                                   controller: _deviceIdController,
                                   readOnly: true,
-                                  decoration: const InputDecoration(
+                                  decoration: InputDecoration(
                                     hintText: 'Generating device ID…',
-                                    prefixIcon: Icon(Icons.devices_outlined),
-                                    border: OutlineInputBorder(),
+                                    prefixIcon: const Icon(Icons.devices_outlined),
+                                    border: const OutlineInputBorder(),
                                     suffixIcon: IconButton(
                                       tooltip: 'Copy device ID',
                                       onPressed: _deviceIdController.text.startsWith('VTX-')
