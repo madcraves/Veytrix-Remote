@@ -1,6 +1,8 @@
 import 'dart:ffi';
 import 'dart:io';
 
+import 'services/device_identity.dart';
+
 // Flutter's Material library remains the supported SDK UI entry point.
 // The current preview SDK marks it deprecated ahead of its announced replacement.
 // ignore: deprecated_member_use
@@ -51,6 +53,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final TextEditingController _deviceIdController = TextEditingController();
   String _coreStatus = 'Native core not loaded';
   String _coreVersion = 'Not connected';
 
@@ -58,6 +61,22 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _inspectNativeCore();
+    _loadDeviceIdentity();
+  }
+
+  Future<void> _loadDeviceIdentity() async {
+    try {
+      final id = await DeviceIdentity().loadOrCreate();
+      if (mounted) _deviceIdController.text = id;
+    } on Object {
+      if (mounted) _deviceIdController.text = 'Device ID unavailable';
+    }
+  }
+
+  @override
+  void dispose() {
+    _deviceIdController.dispose();
+    super.dispose();
   }
 
   void _inspectNativeCore() {
@@ -154,10 +173,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                   style: TextStyle(letterSpacing: 1.2,
                                     fontWeight: FontWeight.w700)),
                                 const SizedBox(height: 18),
-                                const TextField(
-                                  enabled: false,
+                                TextField(
+                                  controller: _deviceIdController,
+                                  readOnly: true,
                                   decoration: InputDecoration(
-                                    hintText: 'Device ID',
+                                    hintText: 'Generating device ID…',
                                     prefixIcon: Icon(Icons.devices_outlined),
                                     border: OutlineInputBorder(),
                                   ),
