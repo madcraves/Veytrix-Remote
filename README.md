@@ -4,7 +4,7 @@
 
 VEYTRIX Remote is a planned, consent-first remote support and remote desktop product. The initial target is Windows 10/11 x64, with macOS and Linux considered for later releases.
 
-> **Current status: Phase 0 — project foundation.** This repository does not yet contain a functional desktop client, remote screen streaming, remote input, signalling service, or production backend. A roadmap item is not a shipped feature.
+> **Current status: Phase 1 — initial source scaffold.** The repository now contains a Flutter UI source and a minimal Rust native library. This is not yet a functional remote-access client: there is no Windows runner committed, and no device identity, authentication, signalling, screen streaming, remote input, file transfer, or relay service.
 
 ## Product principles
 
@@ -14,29 +14,35 @@ VEYTRIX Remote is a planned, consent-first remote support and remote desktop pro
 - No covert access, consent bypass, stealth persistence, or hidden monitoring.
 - Security and reliability are release blockers, not optional enhancements.
 
-## Intended architecture
+## Technology direction
 
-- **Desktop application:** Flutter for the cross-platform user interface.
-- **Native core:** Rust for security-sensitive platform integration, session orchestration, and performance-critical operations.
-- **Real-time transport:** WebRTC-based media/data transport, with authenticated signalling and TURN relay fallback.
-- **Backend:** PostgreSQL-backed account, device, session, entitlement, and administrative services.
-- **Security:** TLS-protected service connections, authenticated device identity, OS-backed secret storage, least-privilege permissions, and independently reviewed cryptographic design.
+- **Desktop UI:** Flutter / Dart.
+- **Native core:** Rust, exposed through a narrow C ABI and Dart FFI boundary in the initial skeleton.
+- **Real-time transport (planned):** WebRTC with authenticated signalling and TURN relay fallback.
+- **Backend (planned):** PostgreSQL-backed account, device, session, entitlement, and administrative services.
 
-The architecture is a proposal until implementation decisions are recorded and validated. See [Architecture](docs/architecture/overview.md) and [ADR 0001](docs/decisions/0001-proposed-stack.md).
+The architecture remains a proposal until components are implemented and validated. See [Architecture](docs/architecture/overview.md), [ADR 0001](docs/decisions/0001-proposed-stack.md), and [Phase 1 notes](docs/roadmap/phase-1.md).
 
-## Roadmap
+## Development
 
-See [the delivery roadmap](docs/roadmap/README.md). Work is accepted only when its implementation and verification criteria pass.
+- [Windows development setup](docs/development/windows-build.md)
+- Rust core: `cd native/veytrix_core && cargo test`
+- Flutter: `flutter pub get`, `flutter analyze`, `flutter test`
+
+GitHub Actions validates the Rust crate and Flutter source on pushes and pull requests. A passing CI run is required before marking the scaffold verified.
 
 ## Repository map
 
+- `lib/` — Flutter application source
+- `native/veytrix_core/` — Rust native library
+- `test/` — Flutter widget tests
 - `docs/architecture/` — system design and trust boundaries
 - `docs/decisions/` — architecture decision records
 - `docs/security/` — threat model and security requirements
 - `docs/roadmap/` — phases and release gates
-- `.github/workflows/` — repository validation
+- `.github/workflows/` — CI validation
 
-## Contributing
+## Contributing and security
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes. Report suspected vulnerabilities privately using [SECURITY.md](SECURITY.md).
 
