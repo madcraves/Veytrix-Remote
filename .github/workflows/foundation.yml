@@ -1,4 +1,4 @@
-name: Foundation checks
+name: VEYTRIX validation
 
 on:
   push:
@@ -10,16 +10,48 @@ permissions:
   contents: read
 
 jobs:
+  rust-core:
+    name: Rust native core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Check formatting
+        working-directory: native/veytrix_core
+        run: cargo fmt --all -- --check
+      - name: Run unit tests
+        working-directory: native/veytrix_core
+        run: cargo test --locked
+      - name: Run Clippy
+        working-directory: native/veytrix_core
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+  flutter-client:
+    name: Flutter desktop UI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Flutter stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Analyze Dart
+        run: flutter analyze
+      - name: Run widget tests
+        run: flutter test
+
   repository-foundation:
     name: Documentation and repository sanity
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Check required foundation documents
+      - uses: actions/checkout@v4
+      - name: Check required project files
         shell: bash
         run: |
           set -euo pipefail
@@ -28,6 +60,11 @@ jobs:
             CHANGELOG.md
             CONTRIBUTING.md
             SECURITY.md
+            pubspec.yaml
+            lib/main.dart
+            test/widget_test.dart
+            native/veytrix_core/Cargo.toml
+            native/veytrix_core/src/lib.rs
             docs/roadmap/README.md
             docs/architecture/overview.md
             docs/security/threat-model.md
@@ -36,16 +73,5 @@ jobs:
           for file in "${required_files[@]}"; do
             test -s "$file" || { echo "::error::Missing or empty required file: $file"; exit 1; }
           done
-
-      - name: Check committed changes for whitespace errors
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
-            git diff --check "origin/${GITHUB_BASE_REF}...HEAD"
-          else
-            git show --check --oneline HEAD
-          fi
-
-      - name: Report current project maturity
-        run: echo "Foundation checks only. Flutter/Rust application builds will be added when source projects exist."
+      - name: Check whitespace errors
+        run: git show --check --oneline HEAD
