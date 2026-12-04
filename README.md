@@ -21,7 +21,7 @@ VEYTRIX Remote is a planned, consent-first remote support and remote desktop pro
 - **Real-time transport (planned):** WebRTC with authenticated signalling and TURN relay fallback.
 - **Backend (planned):** PostgreSQL-backed account, device, session, entitlement, and administrative services.
 
-The architecture remains a proposal until components are implemented and validated. See [Architecture](docs/architecture/overview.md), [ADR 0001](docs/decisions/0001-proposed-stack.md), and [Phase 1 notes](docs/roadmap/phase-1.md).
+The architecture remains a proposal until components are implemented and validated. See [Architecture](docs/architecture/overview.md), [ADR 0001](docs/decisions/0001-proposed-stack.md), [ADR 0002](docs/decisions/0002-device-identity-and-authentication.md), and [Phase 1 notes](docs/roadmap/phase-1.md).
 
 ## Development
 
