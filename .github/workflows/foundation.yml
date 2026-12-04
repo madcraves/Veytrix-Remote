@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Check required foundation documents
         shell: bash
@@ -35,9 +37,15 @@ jobs:
             test -s "$file" || { echo "::error::Missing or empty required file: $file"; exit 1; }
           done
 
-      - name: Check whitespace errors
-        run: git diff --check
-
-      - name: Confirm this workflow does not imply an application build
+      - name: Check committed changes for whitespace errors
+        shell: bash
         run: |
-          echo "Foundation checks only: no Flutter or Rust application source is present yet."
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            git diff --check "origin/${GITHUB_BASE_REF}...HEAD"
+          else
+            git show --check --oneline HEAD
+          fi
+
+      - name: Report current project maturity
+        run: echo "Foundation checks only. Flutter/Rust application builds will be added when source projects exist."
