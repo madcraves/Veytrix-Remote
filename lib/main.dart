@@ -7,6 +7,7 @@ import 'services/device_identity.dart';
 // The current preview SDK marks it deprecated ahead of its announced replacement.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -67,9 +68,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadDeviceIdentity() async {
     try {
       final id = await DeviceIdentity().loadOrCreate();
-      if (mounted) _deviceIdController.text = id;
+      if (mounted) setState(() => _deviceIdController.text = id);
     } on Object {
-      if (mounted) _deviceIdController.text = 'Device ID unavailable';
+      if (mounted) setState(() => _deviceIdController.text = 'Device ID unavailable');
     }
   }
 
@@ -77,6 +78,15 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _deviceIdController.dispose();
     super.dispose();
+  }
+
+  void _copyDeviceId() {
+    final id = _deviceIdController.text;
+    if (!id.startsWith('VTX-')) return;
+    Clipboard.setData(ClipboardData(text: id));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Device ID copied')),
+    );
   }
 
   void _inspectNativeCore() {
@@ -180,6 +190,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                     hintText: 'Generating device ID…',
                                     prefixIcon: Icon(Icons.devices_outlined),
                                     border: OutlineInputBorder(),
+                                    suffixIcon: IconButton(
+                                      tooltip: 'Copy device ID',
+                                      onPressed: _deviceIdController.text.startsWith('VTX-')
+                                          ? _copyDeviceId
+                                          : null,
+                                      icon: const Icon(Icons.copy_rounded),
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: 14),
