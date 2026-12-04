@@ -4,7 +4,7 @@
 
 VEYTRIX Remote is a planned, consent-first remote support and remote desktop product. The initial target is Windows 10/11 x64, with macOS and Linux considered for later releases.
 
-> **Current status: Phase 1 — initial source scaffold.** The repository now contains a Flutter UI source and a minimal Rust native library. This is not yet a functional remote-access client: there is no Windows runner committed, and no device identity, authentication, signalling, screen streaming, remote input, file transfer, or relay service.
+> **Current status: Phase 1 — Windows build pipeline operational; core features remain under development.** The repository contains a Flutter UI, a minimal Rust native library, a CI-generated Windows x64 build, and a locally persisted public device ID. This is not yet a functional remote-access client: the Windows runner is generated during CI rather than committed, and authentication, signalling, screen streaming, remote input, file transfer, and relay services are not implemented.
 
 ## Product principles
 
