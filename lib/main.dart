@@ -342,26 +342,3 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-
-class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: const Color(0xFF252B46),
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: const Color(0xFF414D79)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-        child: Text(label, style: const TextStyle(
-          fontSize: 10, fontWeight: FontWeight.w700,
-          letterSpacing: 1.0, color: Color(0xFFB7C4FF))),
-      ),
-    );
-  }
-}
