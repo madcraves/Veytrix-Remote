@@ -75,3 +75,42 @@ jobs:
           done
       - name: Check whitespace errors
         run: git show --check --oneline HEAD
+
+  windows-desktop-build:
+    name: Windows desktop build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Flutter stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install Rust stable for MSVC
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Generate Windows runner
+        run: flutter create --platforms=windows --project-name veytrix_remote .
+      - name: Resolve Flutter dependencies
+        run: flutter pub get
+      - name: Build Rust native DLL
+        working-directory: native/veytrix_core
+        run: cargo build --locked --release --target x86_64-pc-windows-msvc
+      - name: Build Windows desktop app
+        run: flutter build windows --release
+      - name: Bundle Rust native DLL
+        shell: pwsh
+        run: |
+          $dll = "native/veytrix_core/target/x86_64-pc-windows-msvc/release/veytrix_core.dll"
+          $output = "build/windows/x64/runner/Release"
+          if (!(Test-Path $dll)) { throw "Rust DLL was not produced: $dll" }
+          if (!(Test-Path "$output/veytrix_remote.exe")) { throw "Flutter Windows executable was not produced." }
+          Copy-Item $dll $output
+          if (!(Test-Path "$output/veytrix_core.dll")) { throw "Rust DLL bundling failed." }
+      - name: Upload Windows build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: veytrix-remote-windows-x64
+          path: build/windows/x64/runner/Release/
+          if-no-files-found: error
