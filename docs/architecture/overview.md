@@ -1,9 +1,10 @@
 # VEYTRIX Remote — Architecture Overview
 
-**Status:** Proposed; implementation has not started.
-**Initial platform target:** Windows 10/11 x64.
+**Status:** Proposed architecture; implementation remains early-stage.  
+**Initial desktop target:** Windows 10/11 x64.  
+**Commercial direction:** Pakistan + worldwide; hybrid subscription; managed cloud SaaS + optional self-hosted enterprise.
 
-This document describes the intended system boundaries. It is not evidence that any component currently exists or works.
+This document describes system boundaries. It is not evidence that any planned backend, account, billing, signalling, or remote-session component currently exists.
 
 ## 1. Goals and non-goals
 
@@ -12,79 +13,86 @@ This document describes the intended system boundaries. It is not evidence that 
 - Stream a remote display and accept only explicitly permitted input.
 - Support file transfer, clipboard, chat, and multiple displays behind independent permission controls.
 - Work across common NAT/firewall configurations using direct connectivity where possible and TURN relay fallback where needed.
-- Provide auditable account, device, session, and entitlement management.
+- Provide auditable account, device, session, organization, subscription, entitlement, and administrative management.
+- Offer one platform in managed cloud SaaS and self-hosted enterprise deployments.
 
 ### Non-goals
 - Hidden or covert remote access.
 - Bypassing the remote user's consent or operating-system security prompts.
 - Keylogging, credential harvesting, stealth persistence, or disabling security software.
-- Treating a successful network connection as authorization to view or control a device.
+- Treating a successful network connection or paid subscription as authorization to view/control a device.
 
 ## 2. Logical components
 
-| Component | Proposed responsibility |
+| Component | Responsibility |
 |---|---|
-| Flutter desktop UI | Connection workflow, device list, consent/status indicators, session controls, settings, accessibility |
+| Flutter desktop UI | Sign-in, device list, consent/status indicators, session controls, settings, accessibility |
 | Rust native core | Typed command boundary, platform capture/input adapters, session state machine, permission enforcement, secure local operations |
-| Signalling service | Authenticated session negotiation, presence, short-lived connection metadata; no authority to silently grant device access |
+| Web customer dashboard | Account, organization, team, device, subscription, usage, and administration workflows |
+| API/control plane | Identity integration, tenant/RBAC, device registry, session authorization, entitlements, billing adapters, audit |
+| Signalling service | Authenticated session negotiation, presence, short-lived connection metadata; no authority to silently grant access |
 | WebRTC transport | Encrypted real-time media and data channels; ICE connectivity checks |
 | TURN service | Relays encrypted WebRTC traffic when direct peer connectivity fails |
-| Backend API | Accounts, device registration, authorization policy, licensing, audit events, administration |
-| PostgreSQL | Durable relational records with migrations, backups, and least-privilege database roles |
+| PostgreSQL | Durable tenant, account, device, session, audit, and commercial records |
+| Redis | Ephemeral presence, coordination, rate limits, and short-lived state |
+| S3-compatible storage | Explicitly approved artifacts; tenant-scoped paths and short-lived access |
 
-The Flutter/Rust boundary must use typed messages, explicit error handling, and a narrow allow-list of operations. UI visibility alone is never a security boundary; authorization must be enforced in the native core and, where applicable, by the backend.
+The initial API is planned as a modular monolith (TypeScript/Node.js + Fastify). Signalling and TURN are separately deployable. See [SaaS platform architecture](saas-platform.md) for the complete domain and deployment design.
 
-## 3. Session lifecycle
+## 3. Deployment models
 
-1. The initiating user authenticates to the service.
-2. The target device is identified using a registered device identity.
-3. The target evaluates the request against its local policy.
-4. For attended support, the person at the target device sees who is requesting access, what permissions are requested, and clear Accept/Reject controls.
-5. The target grants a scoped, time-bounded session capability only after approval.
-6. Peers establish a WebRTC connection using authenticated signalling and ICE; TURN is used when direct connectivity cannot be established.
-7. Screen, input, clipboard, file transfer, and chat permissions are independently enforced.
-8. Either participant can end the session. Revocation stops further privileged operations.
-9. Minimal audit metadata is recorded according to a documented retention policy.
+- **Managed SaaS:** VEYTRIX operates the regional control plane and infrastructure with tenant isolation, monitoring, backups, and subscription management.
+- **Self-hosted enterprise:** customers operate the same versioned service images and migrations in their own cloud/data centre under a signed enterprise entitlement.
 
-Unattended access is a separate opt-in feature and must not be inferred from a previous attended session. It requires explicit enrollment on the target, strong authentication, clear persistent status, scoped permissions, and a reliable revocation path.
+Both models share API contracts, authorization rules, database migrations, and entitlement evaluation. See [deployment models](deployment-models.md).
 
-## 4. Trust boundaries
+## 4. Session lifecycle
+
+1. The initiating user authenticates and selects an organization.
+2. The backend verifies membership, role, device ownership, policy, subscription entitlement, and rate limits.
+3. The initiator requests a session with explicit permission scopes and an expiry.
+4. The target device displays requester identity, organization, purpose, and requested permissions.
+5. For attended support, the person at the target device accepts or rejects locally.
+6. The authorization service issues a short-lived capability bound to both device identities, the session ID, permission scopes, and expiry.
+7. Authenticated signalling exchanges connection negotiation data; it cannot broaden permissions or create consent.
+8. Peers establish WebRTC connectivity using direct ICE where possible and TURN relay fallback otherwise.
+9. Target-side native code enforces screen, input, clipboard, file, and other permissions independently.
+10. Either participant can revoke/end the session; privileged operations stop and minimal audit metadata is recorded.
+
+Unattended access is a separate opt-in enrollment with strong authentication, visible status, scoped policy, and revocation. It is not inferred from a previous attended session.
+
+## 5. Trust boundaries
 
 - **Local UI ↔ Rust core:** Treat UI input as untrusted. Validate every command and permission in the core.
-- **Client ↔ signalling/API:** Require TLS, authenticated clients, authorization checks, request limits, and replay-resistant session tokens.
-- **Peer ↔ peer:** Authenticate device/session identity and use WebRTC's DTLS-SRTP protection. Document exactly which metadata remains visible to signalling and relay infrastructure.
-- **Client ↔ operating system:** Request only necessary OS permissions. Respect platform consent and security boundaries.
-- **Service ↔ database:** Use private networking where possible, TLS, separate least-privilege roles, migrations, backups, and secret rotation.
+- **Client ↔ API/signalling:** Require TLS, authenticated clients, tenant-scoped authorization, request limits, and replay-resistant session tokens.
+- **Peer ↔ peer:** Authenticate device/session identity and use WebRTC's DTLS-SRTP protection. Bind authenticated identity and authorization to the peer connection.
+- **Service ↔ database/cache/storage:** Use private networking where possible, TLS, tenant scope, least-privilege roles, secret rotation, and tested backups.
+- **Platform staff ↔ customer tenant:** Support access is separate, time-limited, approved, and audited; no hidden tenant bypass.
 
-WebRTC transport encryption is not automatically equivalent to a complete product-level end-to-end identity design. The final protocol must bind the authenticated device identities and session authorization to the peer connection and undergo independent review.
+WebRTC transport encryption is not automatically a complete product-level end-to-end identity design. The final protocol must bind authenticated device identities and session authorization to the peer connection and undergo independent review.
 
-## 5. Security and privacy requirements
+## 6. Security and privacy requirements
 
 - Use established, maintained cryptographic libraries and protocols; do not invent cryptography.
-- Store credentials and private keys in Windows Credential Manager/DPAPI or the appropriate platform secure store, never in plaintext configuration.
+- Store credentials and private keys in OS secure storage; never in plaintext configuration.
 - Keep secrets, screen contents, clipboard contents, and transferred file contents out of logs and telemetry.
 - Use short-lived, scoped authorization tokens; protect against replay and downgrade.
-- Apply rate limits and abuse controls to authentication, device registration, and session creation.
+- Apply rate limits and abuse controls to authentication, device registration, invitations, and session creation.
 - Require explicit permission for remote input, clipboard, and file transfer.
-- Make active sessions and their permissions visible at the target device.
+- Make active sessions and permissions visible at the target device.
 - Sign release artifacts and verify update signatures before installation.
+- Enforce tenant scope in application services, database access, caches, jobs, exports, and object storage.
 
-## 6. Reliability and performance
+## 7. Reliability and operations
 
-Measure startup time, connection establishment, input latency, frame rate, CPU/GPU use, memory, bandwidth, reconnect behavior, and transfer integrity. Define target service levels only after representative hardware and network testing. Direct and TURN-relayed paths must both be tested.
+Measure startup time, connection establishment, input latency, frame rate, CPU/GPU use, memory, bandwidth, reconnect behavior, transfer integrity, API availability, and direct-vs-relay ratio. Define service levels only after representative testing. Maintain tested backups, restore drills, incident response, and data export/deletion workflows.
 
-## 7. Observability
+Use structured, privacy-minimized logs with correlation IDs. Never log passwords, access tokens, private keys, screen frames, keystrokes, clipboard payloads, or file contents.
 
-Use structured, privacy-minimized logs with correlation IDs. Never log passwords, access tokens, private keys, screen frames, keystrokes, clipboard payloads, or file contents. Define retention and user disclosure before collecting diagnostics.
+## 8. Architecture decisions
 
-## 8. Decisions still required
+The initial SaaS and deployment decision is recorded in [ADR-0001](../decisions/ADR-0001-saas-platform-and-deployment.md). Further decisions covering API contracts, device identity, session capabilities, payment providers, data residency, and release operations will be recorded as ADRs before implementation depends on them.
 
-- Exact Flutter, Rust, compiler, and dependency versions.
-- Flutter/Rust bridge technology and supported Windows APIs.
-- Signalling/API implementation and deployment topology.
-- WebRTC implementation/library and TURN provider/operations model.
-- Device identity enrollment, key rotation, recovery, and account recovery protocol.
-- Data residency, retention, privacy notice, and incident response process.
-- Commercial licensing, update distribution, code signing, and support model.
+## 9. Release gates
 
-Record material decisions as ADRs under `docs/decisions/`. Do not claim production readiness until the release gates in the roadmap pass.
+No commercial release until authentication, tenant isolation, consent, encrypted transport, screen streaming, authorized input, file transfer, TURN fallback, server-side entitlements, verified billing webhooks, audit, backups/restore, monitoring, signed releases, documentation, and two-device end-to-end tests pass.
