@@ -2,9 +2,19 @@
 
 **Connect Without Limits.**
 
-VEYTRIX Remote is a planned, consent-first remote support and remote desktop product. The initial target is Windows 10/11 x64, with macOS and Linux considered for later releases.
+VEYTRIX Remote is a consent-first remote support and remote desktop product for individuals, IT support teams, managed service providers (MSPs), and organizations. The initial desktop target is Windows 10/11 x64, with macOS and Linux considered for later releases.
 
-> **Current status: early development, Phase 1.** The repository contains a Flutter desktop UI, a minimal Rust native library, a Windows x64 CI build pipeline, a locally persisted public device ID, and an optional text-based AI Support Copilot. This is not yet a functional remote-access client: authentication, signalling, screen streaming, remote input, file transfer, and relay services are not implemented. Packaged runtime FFI and clean-machine launch still require verification.
+> **Current status: early development, Phase 1.** The repository contains a Flutter desktop UI, a minimal Rust native library, a Windows x64 CI build pipeline, a locally persisted public device ID, and an optional text-based AI Support Copilot. This is not yet a functional remote-access client: authentication, signalling, screen streaming, remote input, file transfer, relay services, SaaS accounts, billing, and the web dashboard are not implemented. Packaged runtime FFI and clean-machine launch still require verification.
+
+## Product and business direction
+
+VEYTRIX is being designed for **Pakistan and international markets from day one** with two deployment options:
+- **Managed cloud SaaS:** VEYTRIX operates the platform; customers manage users, technicians, devices, sessions, and subscriptions through a web dashboard.
+- **Self-hosted enterprise:** organizations operate the same versioned platform in their own cloud or data centre under a signed enterprise entitlement.
+
+The subscription model is hybrid: server-side entitlements combine technician seats, managed devices, and concurrent sessions. Pricing, plan limits, payment providers, regional availability, and enterprise contract terms are configuration/commercial decisions and are not yet live.
+
+Read the [SaaS platform architecture](docs/architecture/saas-platform.md), [deployment models](docs/architecture/deployment-models.md), and [architecture decision records](docs/decisions/README.md).
 
 ## Product principles
 
@@ -18,10 +28,12 @@ VEYTRIX Remote is a planned, consent-first remote support and remote desktop pro
 
 - **Desktop UI:** Flutter / Dart.
 - **Native core:** Rust, exposed through a narrow C ABI and Dart FFI boundary in the initial skeleton.
+- **Backend API (planned):** TypeScript/Node.js with Fastify, organized as a modular control-plane monolith.
+- **Durable data (planned):** PostgreSQL; Redis for ephemeral presence, coordination, and rate limits; S3-compatible object storage.
 - **Real-time transport (planned):** WebRTC with authenticated signalling and TURN relay fallback.
-- **Backend (planned):** PostgreSQL-backed account, device, session, entitlement, and administrative services.
+- **Deployment (planned):** managed regional cloud SaaS and the same versioned services packaged for self-hosted enterprise.
 
-The architecture remains a proposal until components are implemented and validated. See [Architecture](docs/architecture/overview.md), [ADRs](docs/decisions/), and [Phase 1 notes](docs/roadmap/phase-1.md).
+The architecture remains a proposal until components are implemented and validated. See [Architecture](docs/architecture/overview.md), [SaaS architecture](docs/architecture/saas-platform.md), and [Phase 1 notes](docs/roadmap/phase-1.md).
 
 ## AI Support Copilot
 
@@ -48,7 +60,7 @@ GitHub Actions validates the Rust crate and Flutter source on pushes and pull re
 - `lib/` — Flutter application source
 - `native/veytrix_core/` — Rust native library
 - `test/` — Flutter widget tests
-- `docs/architecture/` — system design and trust boundaries
+- `docs/architecture/` — system, SaaS, and deployment design
 - `docs/decisions/` — architecture decision records
 - `docs/product/` — product feature catalogue
 - `docs/security/` — threat model and security requirements
