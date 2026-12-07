@@ -4,7 +4,7 @@
 
 VEYTRIX Remote is a consent-first remote support and remote desktop product for individuals, IT support teams, managed service providers (MSPs), and organizations. The initial desktop target is Windows 10/11 x64, with macOS and Linux considered for later releases.
 
-> **Current status: early development, Phase 1.** The repository contains a Flutter desktop UI, a minimal Rust native library, a Windows x64 CI build pipeline, a locally persisted public device ID, and an optional text-based AI Support Copilot. This is not yet a functional remote-access client: authentication, signalling, screen streaming, remote input, file transfer, relay services, SaaS accounts, billing, and the web dashboard are not implemented. Packaged runtime FFI and clean-machine launch still require verification.
+> **Current status: early development.** The repository contains a Flutter desktop UI, minimal Rust native library, Windows x64 CI foundation, locally persisted public device ID, optional text-based AI Support Copilot, and an early Fastify/PostgreSQL control-plane API. Account registration/login, personal workspaces, short-lived bearer tokens, organization listing and role-gated device enrollment/listing have been added. This is not yet a functional remote-access client: screen streaming, remote input, signalling, file transfer, relay services, billing and web dashboard are not implemented. Database-backed integration/security acceptance and packaged runtime FFI/clean-machine launch still require verification.
 
 ## Product and business direction
 
@@ -28,12 +28,12 @@ Read the [SaaS platform architecture](docs/architecture/saas-platform.md), [depl
 
 - **Desktop UI:** Flutter / Dart.
 - **Native core:** Rust, exposed through a narrow C ABI and Dart FFI boundary in the initial skeleton.
-- **Backend API (planned):** TypeScript/Node.js with Fastify, organized as a modular control-plane monolith.
-- **Durable data (planned):** PostgreSQL; Redis for ephemeral presence, coordination, and rate limits; S3-compatible object storage.
+- **Backend API:** TypeScript/Node.js with Fastify; the initial control-plane scaffold and identity/device API slice are implemented, with integration and production hardening pending.
+- **Durable data:** PostgreSQL schema and connection pool are implemented for initial identity/device records; Redis and S3-compatible object storage remain planned.
 - **Real-time transport (planned):** WebRTC with authenticated signalling and TURN relay fallback.
 - **Deployment (planned):** managed regional cloud SaaS and the same versioned services packaged for self-hosted enterprise.
 
-The architecture remains a proposal until components are implemented and validated. See [Architecture](docs/architecture/overview.md), [SaaS architecture](docs/architecture/saas-platform.md), and [Phase 1 notes](docs/roadmap/phase-1.md).
+The architecture remains a proposal until each component is implemented and validated. See [Architecture](docs/architecture/overview.md), [SaaS architecture](docs/architecture/saas-platform.md), and [Phase 1 notes](docs/roadmap/phase-1.md).
 
 ## AI Support Copilot
 
