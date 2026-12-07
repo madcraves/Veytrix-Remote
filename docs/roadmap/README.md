@@ -27,7 +27,9 @@ Flutter Windows shell, Rust C ABI boundary, redacted logging, local public devic
 
 ## Phase 2 — Identity, organizations and authorization
 
-Authentication, recovery, MFA-ready identity, organizations, memberships, roles, tenant isolation, device enrollment, key rotation, authenticated signalling, attended consent and short-lived scoped capabilities.
+**Partially implemented (early development):** PostgreSQL schema for users, organizations, memberships and devices; account registration/login with scrypt password hashing; short-lived HMAC-signed bearer tokens; authenticated profile and organization listing; role-gated device enrollment with one-time device credentials; tenant-scoped device listing. Unit tests cover password hashing, token signature/expiry and API readiness. These endpoints still require successful latest CI and database-backed integration testing.
+
+**Still planned:** email verification, password reset, refresh-token rotation/revocation, MFA/passkeys, rate limiting, formal session management, device credential authentication/rotation, audit events, row-level security and comprehensive cross-tenant negative tests; then attended consent, authenticated signalling and short-lived session capabilities.
 
 **Exit gate:** negative tests reject unauthenticated, cross-tenant, expired, replayed and unauthorized requests; consent/revocation verified on two devices.
 
