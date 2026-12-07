@@ -1,22 +1,53 @@
 # VEYTRIX Control Plane API
 
-Initial TypeScript/Fastify service scaffold for the VEYTRIX SaaS control plane.
+TypeScript/Fastify API foundation for VEYTRIX Remote.
 
 ## Requirements
 
 - Node.js 22 or newer
+- PostgreSQL 15 or newer
 - npm 10 or newer
 
-## Local run
+## Local setup
+
+From this directory:
 
 ```bash
 npm install
+cp .env.example .env
+```
+
+Set `DATABASE_URL` to your PostgreSQL database and replace `AUTH_TOKEN_SECRET` with at least 32 random characters. Never commit a real `.env` file or production secrets.
+
+Apply the initial schema:
+
+```bash
+npm run db:migrate
+```
+
+Start the API:
+
+```bash
 npm run dev
 ```
 
-The service listens on `127.0.0.1:8080` by default. Configure `HOST`, `PORT`, `NODE_ENV`, and `LOG_LEVEL` through the environment.
+Default listener: `127.0.0.1:8080`. Configure `HOST`, `PORT`, `NODE_ENV`, `LOG_LEVEL`, `DATABASE_URL` and `AUTH_TOKEN_SECRET` through the environment.
 
-## Checks
+## Implemented API surface
+
+- `GET /` — service identity.
+- `GET /health/live` — process liveness.
+- `GET /health/ready` — PostgreSQL connectivity; returns 503 if database is absent/unavailable.
+- `POST /v1/auth/register` — creates an account and personal workspace.
+- `POST /v1/auth/login` — verifies password and returns a 15-minute signed bearer token.
+- `GET /v1/auth/me` — current authenticated account.
+- `GET /v1/organizations` — organizations visible to the authenticated member.
+- `POST /v1/devices/enroll` — enrolls a device in an organization where the caller has owner/admin/technician membership. Device credential is returned once.
+- `GET /v1/devices` — lists devices only from organizations the caller belongs to.
+
+All SQL uses parameterized queries. Passwords are hashed using Node.js scrypt. Device credentials are stored as hashes. Access tokens are HMAC-SHA256 signed and short-lived.
+
+## Validation
 
 ```bash
 npm test
@@ -24,19 +55,6 @@ npm run typecheck
 npm run build
 ```
 
-## Current endpoints
+## Important current limitations
 
-- `GET /` — service identity and foundation status.
-- `GET /health/live` — process liveness.
-- `GET /health/ready` — initial HTTP readiness only.
-
-**Important:** readiness currently does not verify PostgreSQL or Redis. Those adapters are not integrated yet. No account, authentication, tenant, device, session, entitlement, payment, or signalling endpoints are implemented. Do not expose this scaffold as a production SaaS API.
-
-## Next implementation slices
-
-1. PostgreSQL connection, migrations, and health checks.
-2. Organization and membership schema with tenant isolation tests.
-3. Authentication/session management and RBAC.
-4. Device enrollment and cryptographic identity.
-5. Session request, target consent, and short-lived capabilities.
-6. Entitlement engine and usage metering.
+This is an early development slice, not production-ready identity. Email verification, password reset, MFA/passkeys, refresh-token rotation/revocation, rate limiting, abuse detection, formal session management, device-authentication/heartbeat, organization administration endpoints, audit events, and full tenant-isolation/RLS hardening are not implemented yet. Deploy only behind a firewall while developing. Do not expose the API publicly until the remaining security controls and end-to-end tests are complete.
