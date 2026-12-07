@@ -1,131 +1,96 @@
 # VEYTRIX Remote Roadmap
 
-**Product:** VEYTRIX Remote  
-**Tagline:** Connect Without Limits.  
-**Commercial direction:** Pakistan + worldwide; hybrid subscriptions; managed cloud SaaS + optional self-hosted enterprise.
+**Direction:** all-in-one remote access + AI support intelligence + IT/fleet management.  
+**Markets:** Pakistan and worldwide. **Commercial model:** hybrid technician seats + managed devices + concurrent sessions. **Deployment:** managed SaaS + self-hosted enterprise.
 
-This roadmap defines delivery gates. A phase is complete only when its acceptance criteria are implemented and verified; planned work must not be described as shipped functionality.
+Statuses are evidence-based: Planned = not implemented; Implemented = code exists for stated scope; Tested = relevant tests passed; Production-ready = security, privacy, operations and release gates passed.
 
-## Phase 0 — Project foundation
+## Current baseline — early development
 
-- Establish repository conventions, architecture, threat model, contribution guidance, and security reporting.
-- Select and pin supported toolchain versions.
-- Add CI checks for formatting, linting, tests, and dependency auditing.
+- Flutter desktop UI and minimal Rust native library exist.
+- Windows x64 CI foundation has recorded successful build checks; packaged runtime FFI and clean-machine launch remain unverified.
+- Optional AI Copilot is text-only; no live telemetry, retrieval or remote actions.
+- Fastify control-plane scaffold has health/readiness/root endpoints. PostgreSQL, Redis, authentication, tenancy, devices, sessions, billing and signalling are not integrated.
+- A pure AI action-policy evaluator is being added; it is not an executor and is not connected to a remote endpoint.
 
-**Status:** Foundation documents, initial CI, and SaaS/deployment architecture baseline are committed. CI execution and the latest widget-test rerun still require confirmation.
+## Phase 0 — Foundation and governance
 
-## Phase 1 — Desktop and native-core skeleton
+Repository conventions, architecture, threat model, ADRs, security reporting, pinned toolchains, CI, dependency audit, feature status ledger and release evidence.
 
-- Create the Flutter desktop application shell for Windows 10/11 x64.
-- Create the Rust core crate and a narrowly scoped, typed Flutter/Rust bridge.
-- Add structured logging with secrets and personal data redacted.
-- Persist a public device identifier without treating it as an authentication credential.
-- Add optional AI Copilot foundation with secure provider-key storage.
+**Status:** foundation and SaaS architecture documentation committed; backend CI has a recorded successful run. Validate latest workflows before release claims.
 
-**Status:** Flutter UI, minimal Rust C ABI library, local device ID, and initial AI Copilot are present. Windows x64 build pipeline has passed its recorded build checks; packaged runtime FFI and clean-machine launch still need verification. See [Phase 1 notes](phase-1.md).
+## Phase 1 — Desktop/native foundation
 
-**Exit criteria:** clean build on a documented Windows environment; tests pass; UI and Rust core communicate through the defined bridge; packaged app launches on a clean Windows machine.
+Flutter Windows shell, Rust C ABI boundary, redacted logging, local public device ID and optional AI Copilot. Verify packaged runtime FFI and clean Windows installation.
 
-## Phase 2 — Identity, authentication, and session authorization
+**Status:** foundation implemented; recorded Windows build checks passed; packaged runtime acceptance pending.
 
-- Implement account authentication, email verification, recovery, and MFA-ready identity integration.
-- Add organizations, personal workspaces, invitations, memberships, and role-based access.
-- Enforce tenant isolation in database queries, caches, jobs, exports, and object storage.
-- Implement device identity enrollment, public-key rotation/revocation, and authenticated signalling.
-- Define attended consent, explicit unattended-access enrollment, revocation, and visible session state.
-- Add rate limiting, replay protection, and short-lived, scoped session capabilities.
+## Phase 2 — Identity, organizations and authorization
 
-**Exit criteria:** negative tests prove unauthenticated, cross-tenant, expired, replayed, and unauthorized requests are rejected; consent and revocation are verified on two devices.
+Authentication, recovery, MFA-ready identity, organizations, memberships, roles, tenant isolation, device enrollment, key rotation, authenticated signalling, attended consent and short-lived scoped capabilities.
 
-## Phase 3 — Remote screen and input
+**Exit gate:** negative tests reject unauthenticated, cross-tenant, expired, replayed and unauthorized requests; consent/revocation verified on two devices.
 
-- Implement encrypted screen transport and user-authorized keyboard/mouse input.
-- Add multi-monitor selection and session permission controls.
-- Measure latency, frame rate, recovery, CPU, memory, and bandwidth.
-- Add pause-input and emergency-disconnect controls.
+## Phase 3 — Functional Windows remote access
 
-**Exit criteria:** a real session between two separate Windows computers passes documented functional, performance, and security tests.
+Screen capture, encoding, encrypted streaming, authorized keyboard/mouse, multi-monitor, visible session state, pause and emergency stop.
 
-## Phase 4 — Collaboration and connectivity
+**Exit gate:** real two-computer session passes functional, performance and security acceptance.
 
-- Add secure file transfer, permission-gated clipboard, and in-session chat.
-- Implement direct connectivity and TURN relay fallback.
-- Add reconnect after network interruption and transfer integrity verification.
-- Add remote reboot/reconnect only with explicit target-side authorization.
+## Phase 4 — Connectivity and collaboration
 
-**Exit criteria:** end-to-end tests pass over direct and relayed connections; transfer integrity, permission boundaries, and recovery are verified.
+WebRTC direct path, authenticated TURN fallback, recovery, secure file transfer, permission-gated clipboard/chat, remote reboot approval, session handover and diagnostics.
 
-## Phase 5 — SaaS backend, subscriptions, and administration
+**Exit gate:** direct and relayed end-to-end tests; transfer integrity and permission boundaries verified.
 
-- Build the modular API/control plane, PostgreSQL migrations, Redis coordination, health/readiness, and deployment configuration.
-- Add organization-scoped users, memberships, roles, devices, sessions, and append-only audit events.
-- Implement a server-side entitlement engine for technician seats, managed devices, and concurrent sessions.
-- Add idempotent usage metering, plan configuration, trials, add-ons, over-limit behavior, and subscription lifecycle states.
-- Add provider-neutral billing interfaces and verified webhook processing; enable providers only after country/settlement/tax eligibility review.
-- Build customer dashboard workflows for team, device, subscription, usage, invoice references, and self-service account management.
-- Add operational metrics, tenant-aware support tooling, backup/restore, retention, export, and deletion workflows.
+## Phase 5 — SaaS control plane and business model
 
-**Exit criteria:** tenant-isolation and entitlement integration tests pass; concurrency reservations are race-safe; forged/replayed billing webhooks are rejected; subscription state cannot be changed by client redirects; restore and audit tests pass.
+PostgreSQL migrations, Redis coordination, tenant-scoped repositories, real readiness checks, users, organizations, memberships, devices, sessions and append-only audit events. Add hybrid entitlements, race-safe concurrency reservations, usage metering, provider-neutral billing, verified webhooks and customer/technician dashboard.
 
-## Phase 6 — Managed cloud and self-hosted enterprise deployment
+**Exit gate:** tenant isolation, entitlement, concurrency, webhook forgery/replay, restore and audit tests pass.
 
-- Operate the managed SaaS control plane with regional routing, TURN capacity, monitoring, backups, and incident response.
-- Package the same versioned services for customer-operated infrastructure.
-- Add signed enterprise license verification with public-key validation and bounded offline renewal grace.
-- Provide reproducible local Compose, supported deployment bundles, configuration/secrets guidance, upgrade/rollback, and backup/restore runbooks.
-- Add signed container images and SBOM; evaluate Helm/Kubernetes after Compose deployment behavior is proven.
+## Phase 6 — Production deployment foundation
 
-**Exit criteria:** clean install, upgrade, rollback, license verification, offline grace, backup, restore, tenant isolation, and two-device session acceptance pass in both deployment models.
+Docker Compose, self-hosted bundles, managed cloud operations, DNS/TLS, TURN regions, backups, monitoring, signed enterprise license, upgrade/rollback, runbooks, signed images and SBOM.
 
-## Phase 7 — Release engineering
+**Exit gate:** clean install, upgrade, rollback, backup/restore and deployment acceptance pass.
 
-- Produce signed Windows installer and portable builds.
-- Add secure update verification, release automation, SBOM, and vulnerability review.
-- Publish installation, deployment, recovery, and support documentation.
-- Complete clean-machine installation, update, rollback, and two-computer acceptance testing.
+## Phase 7 — Commercial release engineering
 
-**Exit criteria:** release artifacts are signed and verifiable; installation, update, recovery, and acceptance tests pass.
+Signed Windows installer, secure updates, documentation, support processes, privacy notices, terms, incident response and clean-machine acceptance.
 
-## Phase 8 — Advanced support experience
+**Exit gate:** all core remote-access, SaaS, security, recovery and operational release gates pass.
 
-- Add session notes/timeline, diagnostics bundle, connection-quality dashboard, annotations, and optional audio.
-- Add opt-in recording only after consent, encryption, retention, and deletion controls are implemented.
-- Add trusted-device management and multiple simultaneous sessions with resource limits.
-- Improve accessibility, localization, and keyboard-first workflows.
+## Phase 8 — Live support operations
 
-**Exit criteria:** every feature has permission-specific tests, privacy review, resource/performance measurements, and user-facing documentation.
+Live session monitoring, event timeline, technician notes, customer-visible permissions, opt-in recording, reports, annotations, audio, multi-session controls, fleet inventory and health.
 
-## Phase 9 — AI support intelligence
+**Exit gate:** consent, access controls, privacy retention and resource/performance tests pass.
 
-- Add telemetry-backed diagnostics explanations and bounded adaptive-quality recommendations.
-- Add approved knowledge-base retrieval with citations and source controls.
-- Add opt-in session recaps and support-ticket drafts for human review.
-- Add organization-level AI provider, privacy, and retention controls.
+## Phase 9 — AI Support Intelligence
 
-**Exit criteria:** AI uses only explicitly approved data; prompt-injection and data-exfiltration tests pass; AI cannot grant access or execute privileged actions.
+Telemetry-backed diagnostics, Windows event-log explanation from approved bundles, knowledge retrieval with citations, session recaps, ticket drafts, adaptive quality recommendations and organization AI controls.
 
-## Phase 10 — Enterprise and MSP operations
+**Exit gate:** approved data only; prompt-injection, data-exfiltration, tool authorization and audit tests pass.
 
-- Add SSO, MFA enforcement, role-based access, approval workflows, and policy engine.
-- Add fleet health, staged update rings, compliance/audit exports, and signed webhooks.
-- Add organization branding and delegated administration.
-- Improve private-cloud/on-premises operational tooling and enterprise integrations.
+## Phase 10 — Policy-controlled autonomous operations
 
-**Exit criteria:** tenant isolation, least privilege, policy enforcement, audit integrity, and disaster recovery are tested.
+Typed action registry, risk classification, explicit allowlists, read-only and low-risk policy-approved automation, human approval for sensitive operations, deny-by-default destructive/unrestricted actions, preconditions, timeout, cancellation, rollback and post-action verification.
 
-## Phase 11 — Ecosystem expansion
+**Exit gate:** adversarial tests prove AI cannot grant consent, expand scopes, bypass policy, execute arbitrary commands or continue after revocation.
 
-- Evaluate macOS and Linux host/viewer support after Windows release gates pass.
-- Consider mobile companion apps for receiving requests, approvals, and notifications.
-- Evaluate browser-based attended support and service-desk integrations.
-- Add scoped APIs/connectors with rate limits, signatures, and revocation.
+## Phase 11 — Enterprise and MSP operations
 
-**Exit criteria:** each platform or integration passes its own security, privacy, compatibility, and supportability review.
+SSO, enforced MFA, RBAC, separation of duties, approval workflows, ticketing, SLA, customer portal, fleet management, compliance exports, APIs, webhooks and integrations.
 
-## Product feature catalogue
+**Exit gate:** tenant isolation, least privilege, audit integrity, policy enforcement and disaster recovery pass.
 
-See the [Advanced Product Feature Catalogue](../product/feature-catalogue.md) for the expanded P0–P4 feature list and cross-cutting quality requirements.
+## Phase 12 — Ecosystem expansion
 
-## Release gate
+macOS/Linux clients, mobile companion, browser attended support, service-desk/identity/asset integrations, developer SDK and integration marketplace.
 
-No commercial release until authentication, tenant isolation, consent, encrypted transport, screen streaming, authorized input, file transfer, relay fallback, server-side entitlements, verified billing webhooks, installer, backups/restore, monitoring, documentation, and end-to-end tests have all been verified. Covert access, consent bypass, stealth persistence, and hidden monitoring are out of scope.
+**Exit gate:** each platform/integration passes independent security, privacy and compatibility reviews.
+
+## Release rule
+
+No commercial release until authentication, tenant isolation, explicit consent, encrypted transport, functional screen/input, file transfer, relay fallback, server-side entitlements, verified billing, signed installer, backups/restore, monitoring and end-to-end tests are verified. Covert access, consent bypass, stealth persistence and hidden monitoring remain out of scope.
