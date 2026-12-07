@@ -162,8 +162,6 @@ export function buildApp(environment: AppEnvironment, pool?: Pool): FastifyInsta
 
     const organizationId = randomUUID();
     const baseSlug = parsed.data.name.toLowerCase()
-      .normalize("NFKD")
-      .replace(/[\\u0300-\\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")
       .slice(0, 40) || "organization";
