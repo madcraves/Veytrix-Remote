@@ -1,7 +1,7 @@
 # VEYTRIX Remote — Architecture Overview
 
-**Status:** Proposed architecture; implementation remains early-stage.  
-**Initial desktop target:** Windows 10/11 x64.  
+**Status:** Proposed architecture; implementation remains early-stage.
+**Initial desktop target:** Windows 10/11 x64.
 **Commercial direction:** Pakistan + worldwide; hybrid subscription; managed cloud SaaS + optional self-hosted enterprise.
 
 This document describes system boundaries. It is not evidence that any planned backend, account, billing, signalling, or remote-session component currently exists.
