@@ -41,11 +41,11 @@ The desktop client includes an optional AI Support Copilot foundation with confi
 
 Live session telemetry, adaptive stream tuning, knowledge-base retrieval, session summaries, and a production backend proxy remain future capabilities. The current client does not yet have real remote-session or network telemetry. See [AI Copilot security and roadmap](docs/architecture/ai-support-copilot.md).
 
-## Planned advanced features
+## Product pillars and autonomous AI direction
 
-VEYTRIX is intended to grow into a full support platform with device groups, granular session permissions, multi-monitor control, resilient reconnects, secure file transfer, permission-gated clipboard/chat, remote reboot with approval, diagnostics, opt-in recording, session timelines, AI-assisted troubleshooting, team roles, SSO/MFA, audit exports, fleet management, signed updates, and future platform integrations.
+VEYTRIX combines secure remote access, AI support intelligence, and IT/fleet management. The long-term AI ambition is policy-controlled autonomy: read-only analysis and allowlisted low-risk diagnostics may run within approved policy; sensitive actions require explicit approval; destructive, credential-related, security-disabling, and arbitrary-command actions are denied to the AI agent by default.
 
-These are planned capabilities, not claims about the current build. The detailed [Advanced Product Feature Catalogue](docs/product/feature-catalogue.md) and [delivery roadmap](docs/roadmap/README.md) define priorities and acceptance gates.
+These are product goals, not claims about the current build. See the [Advanced Product Feature Catalogue](docs/product/feature-catalogue.md), [AI autonomy architecture](docs/architecture/ai-support-copilot.md), and [delivery roadmap](docs/roadmap/README.md) for current evidence and release gates.
 
 ## Development
 
