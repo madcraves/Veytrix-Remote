@@ -3,7 +3,6 @@ import test from "node:test";
 import { buildApp } from "./app.js";
 import { loadEnvironment } from "./config/env.js";
 import type { Pool } from "pg";
-import { signAccessToken } from "./auth/crypto.js";
 
 test("live health endpoint reports process liveness", async () => {
   const app = buildApp(loadEnvironment({ NODE_ENV: "test" }));
