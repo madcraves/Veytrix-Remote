@@ -22,6 +22,10 @@ const DeviceEnrollSchema = z.object({
   operatingSystem: z.enum(["windows", "linux", "macos"]),
 }).strict();
 
+const OrganizationCreateSchema = z.object({
+  name: z.string().trim().min(2).max(100),
+}).strict();
+
 interface AuthUser { id: string; email: string }
 
 export function buildApp(environment: AppEnvironment, pool?: Pool): FastifyInstance {
@@ -147,6 +151,45 @@ export function buildApp(environment: AppEnvironment, pool?: Pool): FastifyInsta
       [user.id],
     );
     return reply.send({ user: { ...user, displayName: result.rows[0]?.display_name, createdAt: result.rows[0]?.created_at } });
+  });
+
+  app.post("/v1/organizations", async (request, reply) => {
+    if (!pool) return unavailable(reply);
+    const user = await authenticatedUser(request);
+    if (!user) return reply.code(401).send({ error: "unauthorized" });
+    const parsed = OrganizationCreateSchema.safeParse(request.body);
+    if (!parsed.success) return reply.code(400).send({ error: "invalid_request", details: parsed.error.flatten() });
+
+    const organizationId = randomUUID();
+    const baseSlug = parsed.data.name.toLowerCase()
+      .normalize("NFKD")
+      .replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 40) || "organization";
+    const slug = `${baseSlug}-${organizationId.slice(0, 8)}`;
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const created = await client.query<{ id: string; name: string; slug: string; type: string }>(
+        "INSERT INTO organizations (id, name, slug, type) VALUES ($1, $2, $3, 'business') RETURNING id, name, slug, type",
+        [organizationId, parsed.data.name, slug],
+      );
+      const organization = created.rows[0];
+      if (!organization) throw new Error("Organization insert returned no row");
+      await client.query(
+        "INSERT INTO organization_memberships (organization_id, user_id, role) VALUES ($1, $2, 'owner')",
+        [organization.id, user.id],
+      );
+      await client.query("COMMIT");
+      return reply.code(201).send({ organization: { ...organization, role: "owner" } });
+    } catch (error) {
+      await client.query("ROLLBACK");
+      request.log.error({ err: error }, "Organization creation failed");
+      return reply.code(500).send({ error: "organization_creation_failed" });
+    } finally {
+      client.release();
+    }
   });
 
   app.get("/v1/organizations", async (request, reply) => {
