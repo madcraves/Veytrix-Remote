@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { createDatabasePool } from "./pool.js";
 import { loadEnvironment } from "../config/env.js";
 
@@ -8,7 +8,7 @@ async function migrate(): Promise<void> {
   if (!environment.DATABASE_URL) throw new Error("DATABASE_URL is required to apply the schema.");
   const pool = createDatabasePool(environment.DATABASE_URL);
   try {
-    const schemaPath = fileURLToPath(new URL("./schema.sql", import.meta.url));
+    const schemaPath = resolve(process.cwd(), "src/db/schema.sql");
     const schema = await readFile(schemaPath, "utf8");
     await pool.query(schema);
     process.stdout.write("VEYTRIX database schema applied successfully.\n");
