@@ -116,7 +116,7 @@ Security threat models, least privilege, secure defaults, dependency review and 
 | Rust native library | Implemented | Minimal library; no screen/input transport |
 | Windows CI build foundation | Tested (recorded workflow) | Does not prove clean-machine runtime or FFI |
 | AI text Copilot foundation | Implemented | Text-only; no live telemetry or actions |
-| Fastify control-plane scaffold | Implemented | Health/root endpoints; no auth, tenant or device APIs |
+| Fastify control-plane scaffold | Implemented | PostgreSQL-backed registration/login, profile, organization listing and role-gated device enrollment/list endpoints added; integration/security acceptance pending |
 | Control-plane CI | Tested | Existing workflow passed tests, typecheck and build |
 | AI action policy primitive | Implemented in this change | Pure decision logic; not wired to executor or production policy store |
 | Remote sessions, billing, monitoring, fleet management | Planned | Not implemented |
