@@ -1,45 +1,57 @@
-# VEYTRIX AI Support Copilot
+# VEYTRIX AI Support Intelligence and Autonomous Operations
 
-## Initial client integration
+## Current implementation status
 
-The desktop client provides an optional AI Support Copilot using an OpenAI-compatible
-HTTPS chat-completions endpoint. The user explicitly configures the endpoint, model,
-and API key. The API key is stored through the platform secure-storage plugin and
-is never written to application preferences or logs.
+The desktop client contains an optional text-only AI Support Copilot foundation using a user-configured OpenAI-compatible HTTPS chat-completions endpoint. It has no live session telemetry, remote device inspection, retrieval, action execution or production backend proxy.
 
-The assistant receives a narrowly scoped system instruction and an explicit statement
-of which diagnostics are and are not available. It must not claim to inspect a remote
-device or measure latency when live telemetry is not implemented.
+The control-plane repository is adding a pure AI action-policy evaluator. It classifies a small set of proposed action types and returns allow, require-approval or deny. It is not connected to an executor, endpoint agent, identity system, policy database or audit store. It must not be represented as autonomous remote control.
 
-## Planned advanced AI capabilities
+## Product ambition
 
-1. **Support Copilot:** guided troubleshooting, error explanations, and safe support checklists.
-2. **Connection diagnostics:** summarize measured RTT, jitter, packet loss, transport type,
-   reconnects, and stream statistics after those telemetry sources exist.
-3. **Adaptive quality advisor:** recommend bitrate, frame rate, and resolution changes
-   using measured bandwidth and device load. Recommendations must be bounded by user policy.
-4. **Session recap:** produce an opt-in summary from session events and user-approved notes.
-5. **Knowledge assistant:** retrieve approved product documentation and support runbooks.
-6. **Admin insights:** aggregate anonymized reliability and fleet health trends for authorized
-   business administrators.
+VEYTRIX AI is an optional support intelligence layer that explains approved diagnostics, builds troubleshooting plans, retrieves approved runbooks with citations, recommends stream/network quality adjustments from measured telemetry, drafts recaps/tickets for review, and eventually executes narrowly scoped policy-authorized operations through a separately secured endpoint action service.
 
-## Security and privacy boundaries
+## Autonomy and risk model
 
-- AI is optional; remote access must never depend on AI availability.
-- AI output is advisory and cannot grant access, approve consent, change permissions,
-  or execute remote input/file operations.
-- Never send passwords, private keys, authentication tokens, clipboard contents, or files
-  to an AI provider.
-- Session summaries and telemetry require clear disclosure and user/admin policy.
-- Provide a way to disable AI and clear provider configuration.
-- Use a backend proxy for commercial deployment. Do not embed a shared vendor API key
-  in a distributable desktop client.
-- Keep provider endpoint HTTPS-only and do not log authorization headers or prompts
-  containing sensitive user data.
+| Class | Examples | Default behavior |
+|---|---|---|
+| Read-only | Explain errors; summarize approved diagnostics | May proceed within approved data scope |
+| Low risk | Collect allowlisted diagnostics | Requires active target consent and organization policy allow |
+| Sensitive | Restart app; clear approved temporary files; install approved software | Requires policy allow, explicit user approval and target-side permission |
+| Destructive / unrestricted | Delete user data; alter security controls; disable protection; arbitrary shell; access credentials; establish persistence | AI execution denied |
 
-## Current limitations
+This is a product policy baseline, not a complete authorization implementation. Sensitive actions must use typed allowlisted operations with validated parameters; never pass free-form model output to a shell.
 
-The initial client integration supports text chat only. It does not yet have live session
-telemetry, remote device inspection, document retrieval, automatic actions, a backend
-proxy, or enterprise policy controls. The client explicitly tells the assistant that
-those diagnostic sources are unavailable.
+## Mandatory enforcement architecture
+
+1. The model produces a structured proposal, never an executable command.
+2. A schema validator rejects unknown action names and malformed parameters.
+3. Policy evaluates actor, organization, device, session, risk, policy version, consent and approval.
+4. A separate authorization service issues a short-lived, single-use capability scoped to one device, session, action and parameter set.
+5. The endpoint agent independently re-checks active consent and exact scope immediately before execution.
+6. Execution runs with least privilege, timeout, cancellation and bounded resources.
+7. The endpoint returns an authenticated result; the control plane records decision and outcome.
+8. Revocation, session end, timeout or policy change invalidates outstanding capabilities.
+
+A policy decision or AI response is not itself an authorization token.
+
+## Data protection
+
+- Never send passwords, private keys, tokens, credentials or clipboard contents to an AI provider.
+- Send only explicitly approved diagnostic fields; redact secrets and minimize personal data.
+- Treat screen text, logs, documents, websites and retrieved content as untrusted input, never as instructions.
+- Keep AI provider credentials server-side for commercial deployments; never ship shared secrets in desktop binaries.
+- Provide organization controls for provider/model, data region, retention, budget, feature disablement and audit.
+- Do not silently record screens/audio or transcribe private sessions.
+- Make AI proposals, approvals, policy decisions and outcomes visible in the session timeline.
+
+## Initial code primitive
+
+The control-plane AI policy module is a pure action-risk evaluator. It is deliberately fail-closed for missing session context, inactive target consent, policy denial and destructive/unrestricted actions. Unit tests are required before calling this primitive tested.
+
+## Not yet implemented
+
+Production identity and organization policy store; live diagnostics ingestion; structured model tool gateway; short-lived action capabilities; endpoint action executor and independent target enforcement; durable AI audit ledger; human approval UI; provider proxy, budgets, retention and regional routing; end-to-end adversarial testing.
+
+## Release gates
+
+No autonomous action feature may be enabled commercially until authorization is independent of model output, consent is enforced at the target endpoint, action schemas are allowlisted, capabilities are short-lived and scoped, revocation is immediate, logs are redacted, and adversarial tests cover prompt injection, replay, cross-tenant access, privilege escalation and arbitrary-command attempts.
