@@ -4,7 +4,7 @@ This document defines the operational contract for the two supported VEYTRIX hos
 
 ## Managed cloud SaaS
 
-**Operator:** VEYTRIX  
+**Operator:** VEYTRIX
 **Customer responsibility:** account security, organization membership, endpoint enrollment, session consent, and customer-side policies.
 
 VEYTRIX operates the API/control plane, signalling, regional TURN capacity, managed database, cache, object storage, observability, backups, and release pipeline. Customers use the public web dashboard and desktop client. Tenant data is isolated logically by organization, with dedicated deployments available only where contracted.
@@ -20,7 +20,7 @@ Cloud service requirements:
 
 ## Self-hosted enterprise
 
-**Operator:** customer organization  
+**Operator:** customer organization
 **Customer responsibility:** infrastructure, network exposure, identity integrations, data residency, backups, patching, monitoring, and operational access.
 
 VEYTRIX supplies signed release images, migration tooling, configuration templates, upgrade/rollback instructions, and a signed enterprise entitlement. The customer may deploy on its own cloud or data centre. A VEYTRIX-hosted license validation endpoint may be used when configured, but offline grace/renewal behavior must be supported.
