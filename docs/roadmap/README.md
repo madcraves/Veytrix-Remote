@@ -1,6 +1,6 @@
 # VEYTRIX Remote Roadmap
 
-**Direction:** all-in-one remote access + AI support intelligence + IT/fleet management.  
+**Direction:** all-in-one remote access + AI support intelligence + IT/fleet management.
 **Markets:** Pakistan and worldwide. **Commercial model:** hybrid technician seats + managed devices + concurrent sessions. **Deployment:** managed SaaS + self-hosted enterprise.
 
 Statuses are evidence-based: Planned = not implemented; Implemented = code exists for stated scope; Tested = relevant tests passed; Production-ready = security, privacy, operations and release gates passed.
