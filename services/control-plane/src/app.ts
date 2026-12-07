@@ -41,7 +41,7 @@ export function buildApp(environment: AppEnvironment, pool?: Pool): FastifyInsta
   const unavailable = (reply: { code: (status: number) => { send: (body: unknown) => unknown } }) =>
     reply.code(503).send({ error: "service_unavailable", message: "Database is not configured." });
 
-  async function authenticatedUser(request: { headers: { authorization: string | undefined } }): Promise<AuthUser | null> {
+  async function authenticatedUser(request: { headers: { authorization?: string | undefined } }): Promise<AuthUser | null> {
     const value = request.headers.authorization;
     if (!value?.startsWith("Bearer ")) return null;
     const claims = verifyAccessToken(value.slice(7), environment.AUTH_TOKEN_SECRET);
