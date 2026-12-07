@@ -124,7 +124,6 @@ test("MSP owner can create a business organization", async () => {
     query: async (sql: string) => {
       statements.push(sql);
       if (sql.includes("INSERT INTO organizations")) {
-        const values = sql;
         return { rows: [{ id: "org-123", name: "Acme IT Services", slug: "acme-it-services-org123", type: "business" }] };
       }
       return { rows: [] };
@@ -157,14 +156,29 @@ test("MSP owner can create a business organization", async () => {
 });
 
 test("organization creation rejects unauthenticated and invalid requests", async () => {
-  const app = buildApp(loadEnvironment({ NODE_ENV: "test" }));
+  const user = { id: "user-123", email: "owner@example.com", status: "active" };
+  const fakePool = {
+    query: async () => ({ rows: [user] }),
+    connect: async () => ({ query: async () => ({ rows: [] }), release: () => undefined }),
+  } as unknown as Pool;
+  const environment = loadEnvironment({ NODE_ENV: "test", AUTH_TOKEN_SECRET: "t".repeat(32) });
+  const app = buildApp(environment, fakePool);
   try {
     const unauthenticated = await app.inject({
       method: "POST",
       url: "/v1/organizations",
       payload: { name: "Acme IT Services" },
     });
-    assert.equal(unauthenticated.statusCode, 503);
+    assert.equal(unauthenticated.statusCode, 401);
+
+    const token = signAccessToken({ id: user.id, email: user.email }, environment.AUTH_TOKEN_SECRET);
+    const invalid = await app.inject({
+      method: "POST",
+      url: "/v1/organizations",
+      headers: { authorization: `Bearer ${token}` },
+      payload: { name: " " },
+    });
+    assert.equal(invalid.statusCode, 400);
   } finally {
     await app.close();
   }
