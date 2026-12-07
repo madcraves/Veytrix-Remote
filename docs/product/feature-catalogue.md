@@ -1,82 +1,126 @@
 # VEYTRIX Remote — Product Feature Catalogue
 
-This catalogue records product improvements beyond the minimum remote desktop workflow. Items are proposals until implemented, tested, documented, and released. Priorities are delivery guidance, not promises or current capabilities.
+**Direction:** all-in-one remote access, AI support intelligence, and IT/fleet management.  
+**AI ambition:** policy-controlled autonomous operations.
 
-## Product direction
+> **Current baseline:** early development. The repository contains a Flutter desktop shell, minimal Rust native library, Windows CI foundation, optional text-only AI Copilot, and a Fastify control-plane scaffold. The API currently has health/root endpoints only. There is no working remote screen/input transport, production identity, tenant database, billing, live monitoring, fleet management, or autonomous remote executor.
 
-Build a secure, polished remote support platform for individuals, IT support teams, managed service providers (MSPs), and larger organizations. Keep the desktop client fast and approachable while allowing administrators to manage fleets, policies, and support operations.
+## Status definitions
 
-## P0 — Core experience and trust
+- **Planned:** documented, not implemented.
+- **Implemented:** code exists for the stated scope; this does not imply passing tests or production suitability.
+- **Tested:** relevant automated/manual tests passed and evidence is recorded.
+- **Production-ready:** security/privacy review, operations, recovery, monitoring, documentation and release acceptance all pass.
 
-These capabilities are prerequisites for a dependable first commercial release.
+Never upgrade a feature's status based on a mockup, roadmap entry or API stub. Describe partial scope precisely.
 
-- **Device directory:** searchable device list, friendly names, tags, groups, last-seen state, and owner.
-- **Session consent screen:** show requesting operator, organization, requested permissions, purpose, and session duration before acceptance.
-- **Granular session permissions:** independently allow or deny screen viewing, keyboard/mouse control, clipboard, file transfer, audio, and reboot actions.
-- **Session safety controls:** prominent active-session indicator, pause input, revoke access, disconnect, and emergency stop.
-- **Multi-monitor support:** enumerate displays, select one or all, switch during a session, and handle display changes safely.
-- **Connection resilience:** reconnect after network changes, clear connection-state messaging, and bounded retry/backoff.
-- **Secure file transfer:** explicit source/destination confirmation, progress, cancel, integrity verification, and transfer-size policy.
-- **Clipboard and chat:** permission-gated text sharing and in-session messaging; never silently sync clipboard contents.
-- **Accessibility and usability:** keyboard navigation, screen-reader labels, scalable UI, high-contrast states, and localization-ready strings.
+## Product pillars
 
-## P1 — Advanced support tools
+1. **Connect:** secure, consent-first remote desktop and attended support.
+2. **Intelligence:** diagnostic reasoning, guided support and policy-controlled AI assistance.
+3. **Manage:** organizations, technicians, device fleets, audit, policies, subscriptions and self-hosted operations.
 
-- **Remote reboot and reconnect:** user-visible, permission-gated restart with a clear reconnect workflow; no hidden persistence.
-- **Session annotations:** draw/highlight on the shared screen with a visible annotation mode and clear control.
-- **Session notes and timeline:** operator notes, consent events, permission changes, transfers, reconnects, and session end reason.
-- **Opt-in session recording:** clear recording indicator, consent from required participants, retention controls, encryption, and deletion workflow.
-- **Diagnostics bundle:** user-approved export of app version, OS details, logs with secrets redacted, and connection statistics.
-- **Quality controls:** manual resolution/FPS/bitrate settings plus adaptive suggestions based on measured network conditions.
-- **Audio support:** optional, separately permissioned audio streaming with device selection and mute indicators.
-- **Multiple simultaneous sessions:** resource-aware session management with clear per-session status and safe limits.
-- **Trusted devices:** explicit enrollment, device verification, expiry, revocation, and a history of trust changes.
-- **Quick support links/codes:** short-lived, single-use invitation codes with expiry, rate limits, and visible target approval.
+## P0 — Trust, identity and usable remote access
 
-## P2 — AI-assisted support
+- Device identity enrollment, credential rotation and revocation.
+- Account authentication, MFA-ready identity, recovery and secure token lifecycle.
+- Organization and personal workspaces, memberships and tenant isolation.
+- Attended invitation codes with expiry, single use, rate limits and target approval.
+- Target-side consent showing operator, organization, purpose, requested scopes and expiry.
+- Granular permissions for screen view, keyboard/mouse, clipboard, files, audio, reboot and diagnostics.
+- Visible session indicator, pause input, revoke and emergency disconnect.
+- Encrypted transport, authenticated signalling and short-lived session capabilities.
+- Windows screen capture, encoding, streaming, display selection and authorized input.
+- Multi-monitor selection and display-change handling.
+- Direct WebRTC connectivity with authenticated TURN fallback.
+- Bounded reconnect and clear connection state.
+- Secure file transfer with confirmation, cancellation, integrity verification and policy limits.
+- Permission-gated clipboard/chat; no silent clipboard collection.
+- Accessibility, keyboard navigation, screen-reader labels and scalable UI.
 
-AI remains optional and advisory. It must never approve consent, grant permissions, execute remote actions, or make a device accessible.
+## P1 — Technician productivity and observability
 
-- **Diagnostic explainer:** translate measured connection metrics and redacted error codes into understandable guidance.
-- **Guided troubleshooting:** step-by-step checklists with user confirmation at each step.
-- **Knowledge-base assistant:** retrieval from administrator-approved manuals, runbooks, and internal support articles with citations.
-- **Session recap:** opt-in summary of approved session events and operator notes, excluding secrets and private content.
-- **Adaptive quality advisor:** explain trade-offs and recommend bounded stream settings using real telemetry.
-- **Support ticket drafting:** prepare a ticket summary for operator review; never submit externally without confirmation.
-- **AI provider controls:** configurable providers, organization policy, data-region choices where available, retention disclosures, and per-feature disable switches.
-- **Prompt/data protections:** redact secrets, constrain tool access, treat device content and retrieved documents as untrusted input, and prevent prompt injection from triggering privileged actions.
+- Live session dashboard: operator, target, consent, permissions, duration and connection health.
+- Session timeline: consent, permission changes, transfers, reconnects, notes and end reason.
+- Session annotations and shared pointers with visible mode.
+- User-approved diagnostics bundle with secret redaction.
+- Quality controls for resolution, FPS and bitrate; adaptive recommendations from measured telemetry.
+- Remote reboot/reconnect with explicit target authorization.
+- Session handover and multi-technician collaboration.
+- Multiple simultaneous sessions with resource limits and isolation.
+- Opt-in recording with participant notice, encryption, retention and deletion.
+- Trusted-device enrollment, expiry, revocation and history.
+- One-click attended support and short-lived customer support codes.
+- Customer-approved reports and technician workload metrics.
 
-## P3 — Team and enterprise operations
+## P2 — AI Support Intelligence
 
-- **Organization workspaces:** teams, departments, managed devices, and delegated administration.
-- **Role-based access control:** least-privilege roles for owner, administrator, technician, auditor, and end user.
-- **SSO and MFA:** enterprise identity integration and strong multi-factor authentication, with recovery and policy enforcement.
-- **Approval workflows:** optional second-person approval for sensitive actions and privileged sessions.
-- **Policy engine:** allowed session types, time windows, transfer limits, recording rules, and AI data policies.
-- **Audit and compliance exports:** tamper-evident administrative events, export controls, and configurable retention.
-- **Fleet health dashboard:** online state, app version, policy status, and aggregate reliability without unnecessary user surveillance.
-- **Patch and update rings:** staged rollout, signed updates, rollback strategy, and administrator-controlled maintenance windows.
-- **API and webhooks:** scoped tokens, event signatures, replay protection, rate limits, and revocation.
-- **Branding and localization:** organization logo/theme, custom support instructions, and translated interface.
+- Context-aware troubleshooting Copilot.
+- Telemetry-backed diagnosis of CPU, memory, disk, network, application and OS errors.
+- Windows Event Log and crash-report explanation from approved diagnostic bundles.
+- Guided plans with preconditions, expected effects and rollback guidance.
+- Retrieval from administrator-approved runbooks/manuals with citations.
+- Opt-in session recap from approved events and notes; no silent screen/audio transcription.
+- Support-ticket drafts for human review.
+- Adaptive quality advisor using actual telemetry.
+- Organization controls for provider, model, region, retention, budget and feature availability.
+- Secret/PII redaction, prompt-injection defenses, untrusted-input isolation and model/tool audit.
 
-## P4 — Ecosystem and future platforms
+## P2 — Policy-controlled autonomous AI
 
-- macOS and Linux host/viewer support after Windows security and reliability gates pass.
-- Mobile companion apps for receiving support requests, approvals, and notifications; mobile remote control only where OS policy permits.
-- Browser-based attended support viewer, with strict browser capability and permission boundaries.
-- Service desk integrations (ticketing, asset inventory, identity providers) through scoped connectors.
-- On-premises or private-cloud deployment option for organizations that need control of infrastructure.
-- Usage analytics focused on product reliability and administrator-approved operational metrics.
+- **Read-only:** explain errors and analyze explicitly supplied diagnostics.
+- **Low risk:** collect allowlisted diagnostics only when policy and target consent permit.
+- **Sensitive:** application restart, approved temporary-file cleanup or software installation requires policy permission and explicit user approval.
+- **Destructive/unrestricted:** deleting user data, changing security controls, disabling protection, arbitrary shell execution, credential access and persistence changes are denied to the autonomous agent by default.
+- Every proposal records model/provider, policy version, action class, approval state, session, actor and outcome without logging secrets.
+- The target agent re-checks consent and scope immediately before execution.
+- Never pass free-form model output to a shell. Use typed, allowlisted operations.
 
-## Quality attributes applying to every feature
+## P3 — Business, fleet and enterprise management
 
-- **Security:** threat-model review, least privilege, secure defaults, dependency review, and negative tests.
-- **Privacy:** data minimization, explicit disclosure, configurable retention, and no secret or clipboard collection by default.
-- **Reliability:** timeouts, cancellation, retries with backoff, recovery paths, and observable error states.
-- **Performance:** measure CPU, memory, bandwidth, latency, and battery impact on representative hardware.
-- **Accessibility:** keyboard operation, readable contrast, scalable text, and assistive-technology semantics.
-- **Maintainability:** documented interfaces, automated tests, migration strategy, and feature flags for incomplete work.
+- Organization workspaces, teams, departments and delegated administration.
+- RBAC roles: owner, administrator, technician, auditor and end user.
+- SSO, MFA enforcement, passkeys and recovery controls.
+- Approval workflows and separation of duties.
+- Policy engine for session types, time windows, transfers, recording, AI and unattended enrollment.
+- Fleet inventory and approved software/hardware summaries.
+- Transparent device health, availability and update status.
+- Patch/update rings, signed updates, maintenance windows and rollback.
+- Ticketing, SLA, customer history and technician assignment.
+- Tamper-evident audit chain, retention and compliance exports.
+- Scoped API tokens, signed webhooks, replay protection and revocation.
+- Hybrid entitlements: technician seats, managed devices and concurrent sessions.
+- Provider-neutral billing and verified webhooks.
+- Branding, localization and customer portal.
+
+## P4 — Ecosystem and advanced deployment
+
+- Managed SaaS regions and self-hosted/private-cloud enterprise deployment.
+- Signed enterprise license with offline grace and customer-controlled support access.
+- macOS/Linux host and viewer clients after Windows release gates pass.
+- Mobile companion for requests, approvals and notifications.
+- Browser-based attended support.
+- Service-desk, identity, asset-management and endpoint-security integrations.
+- Public developer API, SDK and integration marketplace.
+- Regional relay selection and advanced network optimization.
+
+## Cross-cutting quality requirements
+
+Security threat models, least privilege, secure defaults, dependency review and negative tests; privacy disclosure, data minimization and retention/deletion; reliability, bounded retries and recovery; measured performance; accessibility; versioned interfaces, migrations, tests and operator runbooks.
+
+## Current implementation evidence
+
+| Component | Status | Evidence / limitation |
+|---|---|---|
+| Flutter desktop shell | Implemented | UI foundation; not a functional remote client |
+| Rust native library | Implemented | Minimal library; no screen/input transport |
+| Windows CI build foundation | Tested (recorded workflow) | Does not prove clean-machine runtime or FFI |
+| AI text Copilot foundation | Implemented | Text-only; no live telemetry or actions |
+| Fastify control-plane scaffold | Implemented | Health/root endpoints; no auth, tenant or device APIs |
+| Control-plane CI | Tested | Existing workflow passed tests, typecheck and build |
+| AI action policy primitive | Implemented in this change | Pure decision logic; not wired to executor or production policy store |
+| Remote sessions, billing, monitoring, fleet management | Planned | Not implemented |
 
 ## Delivery rule
 
-A feature is marked **implemented** only when its code exists, tests cover expected and failure cases, security/privacy review is complete, documentation is updated, and the relevant CI/build checks pass. UI placeholders and roadmap entries are not functional features.
+Never mark Tested without recorded test evidence. Never mark Production-ready without security/privacy review, operations, recovery, monitoring and release acceptance. UI mockups, docs and API stubs are not functional features.
