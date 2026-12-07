@@ -1,7 +1,7 @@
 # VEYTRIX Remote — SaaS Platform Architecture
 
-**Status:** Architecture baseline approved for implementation planning  
-**Product decisions:** Pakistan + worldwide; hybrid subscription; cloud SaaS + optional self-hosted enterprise  
+**Status:** Architecture baseline approved for implementation planning
+**Product decisions:** Pakistan + worldwide; hybrid subscription; cloud SaaS + optional self-hosted enterprise
 **Current implementation status:** Design only. The repository does not yet contain a production backend, account system, billing service, signalling service, or remote-session transport.
 
 ## 1. Product and deployment goals
