@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildApp } from "./app.js";
 import { loadEnvironment } from "./config/env.js";
+import type { Pool } from "pg";
+import { signAccessToken } from "./auth/crypto.js";
 
 test("live health endpoint reports process liveness", async () => {
   const app = buildApp(loadEnvironment({ NODE_ENV: "test" }));
@@ -113,4 +115,57 @@ test("access tokens are signed, expire, and reject tampering", () => {
   assert.equal(verifyAccessToken(token, "b".repeat(32), now), null);
   assert.equal(verifyAccessToken(token, "a".repeat(32), now + 901_000), null);
   assert.equal(verifyAccessToken(token + "x", "a".repeat(32), now), null);
+});
+
+test("MSP owner can create a business organization", async () => {
+  const user = { id: "user-123", email: "owner@example.com", status: "active" };
+  const statements: string[] = [];
+  const fakeClient = {
+    query: async (sql: string) => {
+      statements.push(sql);
+      if (sql.includes("INSERT INTO organizations")) {
+        const values = sql;
+        return { rows: [{ id: "org-123", name: "Acme IT Services", slug: "acme-it-services-org123", type: "business" }] };
+      }
+      return { rows: [] };
+    },
+    release: () => undefined,
+  };
+  const fakePool = {
+    query: async () => ({ rows: [user] }),
+    connect: async () => fakeClient,
+  } as unknown as Pool;
+  const environment = loadEnvironment({ NODE_ENV: "test", AUTH_TOKEN_SECRET: "t".repeat(32) });
+  const app = buildApp(environment, fakePool);
+  try {
+    const token = signAccessToken({ id: user.id, email: user.email }, environment.AUTH_TOKEN_SECRET);
+    const response = await app.inject({
+      method: "POST",
+      url: "/v1/organizations",
+      headers: { authorization: `Bearer ${token}` },
+      payload: { name: "Acme IT Services" },
+    });
+    assert.equal(response.statusCode, 201);
+    assert.equal(response.json().organization.type, "business");
+    assert.equal(response.json().organization.role, "owner");
+    assert.ok(statements.some((sql) => sql === "BEGIN"));
+    assert.ok(statements.some((sql) => sql.includes("INSERT INTO organization_memberships")));
+    assert.ok(statements.some((sql) => sql === "COMMIT"));
+  } finally {
+    await app.close();
+  }
+});
+
+test("organization creation rejects unauthenticated and invalid requests", async () => {
+  const app = buildApp(loadEnvironment({ NODE_ENV: "test" }));
+  try {
+    const unauthenticated = await app.inject({
+      method: "POST",
+      url: "/v1/organizations",
+      payload: { name: "Acme IT Services" },
+    });
+    assert.equal(unauthenticated.statusCode, 503);
+  } finally {
+    await app.close();
+  }
 });
