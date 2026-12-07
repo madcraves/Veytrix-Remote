@@ -1,6 +1,6 @@
 # VEYTRIX Remote — Product Feature Catalogue
 
-**Direction:** all-in-one remote access, AI support intelligence, and IT/fleet management.  
+**Direction:** all-in-one remote access, AI support intelligence, and IT/fleet management.
 **AI ambition:** policy-controlled autonomous operations.
 
 > **Current baseline:** early development. The repository contains a Flutter desktop shell, minimal Rust native library, Windows CI foundation, optional text-only AI Copilot, and a Fastify control-plane scaffold. The API currently has health/root endpoints only. There is no working remote screen/input transport, production identity, tenant database, billing, live monitoring, fleet management, or autonomous remote executor.
